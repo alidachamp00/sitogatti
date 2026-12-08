@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFB5A7">
+<title>Chi è questo micio?</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>">
+
+<!--
+  COME È ORGANIZZATO QUESTO FILE
+  PARTE 1 - STRUTTURA: il contenuto in HTML (dentro <body>)
+  PARTE 2 - STILE: colori, font e layout (qui sotto, dentro <style>)
+  PARTE 3 - IMMAGINI: illustrazioni in SVG scritte direttamente nel codice
+  PARTE 4 - RIFINITURE: effetti al passaggio del mouse, adattamento ai telefoni, tema scuro
+  PARTE 5 - JAVASCRIPT: ricerca delle razze, caricamento della foto e identikit (in fondo al file)
+  Nota: il CSS sta nella testata (<head>) perché è lì che il browser lo vuole.
+-->
+
+<style>
+/* =====================================================
+   PARTE 2 - STILE
+   ===================================================== */
+
+/* Colori e misure riutilizzabili: se vuoi cambiare tavolozza, modifica solo qui */
+:root {
+  --sfondo: #FFFDF9;      /* crema chiarissimo */
+  --primario: #FFB5A7;    /* rosa pesca / corallo */
+  --menta: #D8E2DC;       /* verde menta */
+  --cielo: #E0F2FE;       /* azzurro cielo */
+  --vaniglia: #FEF08A;    /* giallo vaniglia */
+  --testo: #334155;       /* grigio antracite morbido */
+  --scheda: #ffffff;      /* sfondo delle schede */
+  --raggio: 18px;         /* angoli arrotondati */
+  box-sizing: border-box;
+  /* spazio di sicurezza per i telefoni con notch */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Regole di base valide per tutta la pagina */
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body {
+  margin: 0;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  line-height: 1.6;
+  color: var(--testo);
+  background: var(--sfondo);
+}
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .6em; }
+h2 { font-size: 1.9rem; text-align: center; }
+p { margin: 0 0 1em; }
+
+/* Contenitore che tiene il testo centrato e non troppo largo */
+.contenitore { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+section { padding: 60px 0; }
+.intro { text-align: center; max-width: 620px; margin: 0 auto 2em; }
+
+/* ---------- Menu fisso in alto ---------- */
+header {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--primario);
+}
+nav {
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px;
+  max-width: 1000px; margin: 0 auto; padding: 12px 20px;
+}
+.logo { font-weight: bold; font-size: 1.2rem; color: #4a2c2a; text-decoration: none; }
+nav ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+nav a.voce {
+  display: block; padding: 6px 14px; border-radius: 999px;
+  background: rgba(255,255,255,.55); color: #4a2c2a; text-decoration: none; font-size: .95rem;
+}
+
+/* ---------- Hero (benvenuto) ---------- */
+.hero { background: var(--cielo); text-align: center; padding: 60px 0; }
+.hero .contenitore { display: flex; flex-direction: column; align-items: center; }
+.hero h1 { font-size: 2.3rem; max-width: 640px; }
+.battuta { font-style: italic; font-size: .9rem; opacity: .8; }
+.pulsante {
+  display: inline-block; padding: 14px 30px; border-radius: 999px;
+  background: var(--primario); color: #4a2c2a; font-weight: bold;
+  text-decoration: none; border: 2px solid #4a2c2a;
+}
+
+/* ---------- Sezione Detective ---------- */
+.riquadro-foto {
+  border: 3px dashed var(--primario); border-radius: var(--raggio);
+  background: var(--scheda); padding: 40px 20px; text-align: center; margin-bottom: 30px;
+}
+.griglia-identikit { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.gruppo { background: var(--menta); border-radius: var(--raggio); padding: 18px; }
+.gruppo h3 { font-size: 1.05rem; }
+.opzioni { display: flex; flex-wrap: wrap; gap: 8px; }
+.opzione { background: var(--scheda); border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
+
+/* ---------- Enciclopedia ---------- */
+.enciclopedia { background: var(--menta); }
+.barra-ricerca {
+  display: block; width: 100%; max-width: 420px; margin: 0 auto 30px;
+  padding: 12px 18px; font: inherit; color: var(--testo);
+  border: 2px solid var(--primario); border-radius: 999px; background: var(--scheda);
+}
+.griglia-razze { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.scheda { background: var(--scheda); border-radius: var(--raggio); padding: 20px; text-align: center; }
+.scheda svg { width: 90px; height: 90px; }
+.scheda h3 { margin-bottom: .2em; }
+.origine { font-size: .9rem; opacity: .85; }
+.etichetta { display: inline-block; background: var(--cielo); border-radius: 999px; padding: 2px 10px; font-size: .8rem; }
+
+/* ---------- SOS Micio Trovato ---------- */
+.griglia-passi { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.passo { border-radius: var(--raggio); padding: 22px; }
+.passo:nth-child(1) { background: var(--cielo); }
+.passo:nth-child(2) { background: var(--menta); }
+.passo:nth-child(3) { background: var(--vaniglia); }
+.passo:nth-child(4) { background: var(--primario); }
+.numero {
+  display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--scheda); font-weight: bold; margin-bottom: 8px;
+}
+
+/* ---------- Piè di pagina ---------- */
+footer { background: var(--primario); color: #4a2c2a; text-align: center; padding: 30px 20px; }
+footer p { margin: 0 0 .3em; }
+
+/* =====================================================
+   PARTE 3 - IMMAGINI
+   Le immagini sono disegni SVG scritti nel codice: non servono file esterni.
+   Qui sotto lo sfondo a zampette usato nella sezione Detective.
+   ===================================================== */
+.detective {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ctext x='20' y='50' font-size='28' opacity='.12'%3E🐾%3C/text%3E%3C/svg%3E");
+}
+.gatto-hero { width: 180px; height: 180px; margin-bottom: 10px; }
+
+/* =====================================================
+   PARTE 3b - STILE DELLE PARTI INTERATTIVE
+   ===================================================== */
+
+/* Il campo file resta nascosto: si usa il riquadro tratteggiato */
+.nascosto { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.riquadro-foto { display: block; cursor: pointer; margin-bottom: 12px; }
+.riquadro-foto.trascina, .riquadro-foto:focus-within { background: var(--vaniglia); }
+#anteprima { text-align: center; margin-bottom: 30px; }
+#anteprima img { max-width: 100%; max-height: 280px; border-radius: var(--raggio); border: 3px solid var(--primario); }
+
+/* Le scelte dell'identikit e i filtri sono pulsanti facili da toccare */
+.opzione { font: inherit; color: inherit; border: 2px solid transparent; cursor: pointer; min-height: 44px; padding: 6px 16px; }
+.opzione[aria-pressed="true"] { background: var(--primario); border-color: #4a2c2a; font-weight: bold; }
+.filtri { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 24px; }
+.azioni { text-align: center; margin: 28px 0; }
+button.pulsante { font: inherit; font-weight: bold; cursor: pointer; }
+.titolo-ris { text-align: center; margin-top: 30px; }
+.vuoto { text-align: center; }
+.esito { font-size: .85rem; font-weight: bold; }
+
+/* Telefoni: tutto più comodo da toccare, campi a 16px per evitare lo zoom automatico di iPhone */
+html { -webkit-text-size-adjust: 100%; }
+.barra-ricerca { font-size: 16px; }
+@media (max-width: 600px) {
+  html { scroll-padding-top: 130px; }
+  .logo { width: 100%; text-align: center; }
+  nav ul { width: 100%; justify-content: center; }
+  nav a.voce { padding: 10px 12px; font-size: .85rem; }
+  .pulsante { width: 100%; text-align: center; }
+  .riquadro-foto { padding: 30px 14px; }
+}
+
+/* =====================================================
+   PARTE 4 - RIFINITURE
+   ===================================================== */
+
+/* Effetti al passaggio del mouse e alla navigazione da tastiera */
+nav a.voce:hover, .pulsante:hover { background: var(--vaniglia); }
+.scheda { transition: transform .2s ease, box-shadow .2s ease; }
+.scheda:hover { transform: translateY(-6px); box-shadow: 0 8px 18px rgba(0,0,0,.1); }
+a:focus-visible, input:focus-visible { outline: 3px solid #4a2c2a; outline-offset: 2px; }
+
+/* Adattamento ai telefoni: testi un po' più piccoli e menu su una riga */
+@media (max-width: 600px) {
+  .hero h1 { font-size: 1.7rem; }
+  h2 { font-size: 1.5rem; }
+  section { padding: 40px 0; }
+  nav { justify-content: center; }
+}
+
+/* Chi preferisce il tema scuro riceve colori più morbidi per gli occhi */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sfondo: #1e2430; --testo: #e7ecf3; --scheda: #2a3140;
+    --menta: #2f3d3a; --cielo: #243546; --vaniglia: #6b6530; --primario: #b9776b;
+  }
+  .passo, .scheda, .gruppo { color: var(--testo); }
+  header .logo, nav a.voce, .pulsante, footer { color: #fff; }
+  .pulsante { border-color: #fff; }
+}
+
+/* Rispetta chi non vuole animazioni */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .scheda { transition: none; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     PARTE 1 - STRUTTURA
+     ===================================================== -->
+
+<!-- Menu fisso in alto: i link portano alle sezioni tramite gli id -->
+<header>
+  <nav>
+    <a class="logo" href="#inizio">🐱 Chi è questo micio?</a>
+    <ul>
+      <li><a class="voce" href="#detective">Scopri il Gatto</a></li>
+      <li><a class="voce" href="#razze">Tutte le Razze</a></li>
+      <li><a class="voce" href="#sos">Ho trovato un micio!</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+
+  <!-- Benvenuto: titolo, sottotitolo e pulsante principale -->
+  <section class="hero" id="inizio">
+    <div class="contenitore">
+
+      <!-- Disegno del gatto (immagine SVG, PARTE 3) -->
+      <svg class="gatto-hero" viewBox="0 0 120 120" role="img" aria-label="Disegno di un gatto sorridente">
+        <polygon points="25,45 30,10 52,32" fill="#FFB5A7"/>
+        <polygon points="95,45 90,10 68,32" fill="#FFB5A7"/>
+        <polygon points="30,38 33,20 45,31" fill="#FEF08A"/>
+        <polygon points="90,38 87,20 75,31" fill="#FEF08A"/>
+        <circle cx="60" cy="68" r="42" fill="#FFB5A7"/>
+        <circle cx="45" cy="62" r="6" fill="#334155"/>
+        <circle cx="75" cy="62" r="6" fill="#334155"/>
+        <circle cx="47" cy="60" r="2" fill="#fff"/>
+        <circle cx="77" cy="60" r="2" fill="#fff"/>
+        <polygon points="55,74 65,74 60,80" fill="#334155"/>
+        <path d="M60 80 Q52 90 46 84 M60 80 Q68 90 74 84" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M30 72 L8 68 M30 78 L8 82 M90 72 L112 68 M90 78 L112 82" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+
+      <h1>Chi è questo micio? Scopri la sua razza e le sue origini!</h1>
+      <p>Hai un gatto sul divano che ti guarda con aria misteriosa o hai appena incontrato un batuffolo di pelo per strada? Carica una sua foto o rispondi alle domande da vero detective felino!</p>
+      <p class="battuta">(Attenzione: il 99% dei gatti pensa comunque di essere un leone, indipendentemente dal risultato del test!)</p>
+      <a class="pulsante" href="#detective">Inizia l’indagine!</a>
+    </div>
+  </section>
+
+  <!-- Sezione 1: Il Detective dei Gatti (foto + identikit) -->
+  <section class="detective" id="detective">
+    <div class="contenitore">
+      <h2>Il Detective dei Gatti</h2>
+      <p class="intro">Scegli come indagare: carica una foto oppure compila l’identikit del micio.</p>
+
+      <!-- Opzione A: riquadro per la foto -->
+      <!-- Toccando il riquadro si apre la scelta foto: su iPhone compaiono "Libreria foto", "Scatta foto" e "Scegli file" -->
+      <label class="riquadro-foto" id="zonaFoto" for="inputFoto">
+        <strong>📷 Tocca qui per scegliere la foto del tuo gatto</strong><br>
+        Dal telefono puoi prenderla dalla galleria o scattarla subito.<br>
+        Da computer puoi anche trascinarla qui.
+        <input type="file" id="inputFoto" class="nascosto" accept="image/*">
+      </label>
+      <!-- Qui il JavaScript mostra l'anteprima della foto -->
+      <div id="anteprima" aria-live="polite"></div>
+
+      <!-- Opzione B: identikit, una scheda per ogni caratteristica -->
+      <div class="griglia-identikit" id="identikit"></div>
+      <div class="azioni"><button class="pulsante" type="button" id="scopri">Scopri chi è!</button></div>
+      <!-- Qui compaiono le razze che assomigliano di più al micio -->
+      <div id="risultato" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- Sezione 2: Enciclopedia delle razze -->
+  <section class="enciclopedia" id="razze">
+    <div class="contenitore">
+      <h2>Il Grande Catalogo dei Gatti del Mondo</h2>
+      <p class="intro">Dai giganteschi Maine Coon agli eleganti Siamesi, fino ai buffi Munchkin dalle zampe corte: esplora le razze!</p>
+
+      <!-- Barra di ricerca (per ora solo grafica) -->
+      <input class="barra-ricerca" id="cerca" type="search" placeholder="🔍 Cerca una razza, per esempio Persiano" aria-label="Cerca una razza">
+      <div class="filtri" id="filtri"></div>
+
+      <!-- Le schede vengono create dal JavaScript a partire dall'elenco delle razze -->
+      <div class="griglia-razze" id="catalogo"></div>
+      <p class="vuoto" id="vuoto" hidden>Nessuna razza trovata. Prova con un altro nome!</p>
+    </div>
+  </section>
+
+  <!-- Sezione 3: SOS Micio Trovato -->
+  <section id="sos">
+    <div class="contenitore">
+      <h2>Hai trovato un gatto per strada? Ecco cosa fare!</h2>
+      <p class="intro">Trovare un gatto tutto solo fa tenerezza, ma bisogna sapere come comportarsi per aiutarlo davvero senza spaventarlo.</p>
+
+      <div class="griglia-passi">
+        <div class="passo">
+          <span class="numero">1</span>
+          <h3>👀 Osserva da lontano</h3>
+          <p>Ha un collare? Sembra ben nutrito e pulito? Magari è solo un esploratore che pattuglia il suo regno.</p>
+        </div>
+        <div class="passo">
+          <span class="numero">2</span>
+          <h3>🤝 Avvicinati con calma</h3>
+          <p>Abbassati alla sua altezza, parla piano e allunga una mano chiusa a pugno. Mai corrergli dietro!</p>
+        </div>
+        <div class="passo">
+          <span class="numero">3</span>
+          <h3>🥣 Acqua e cibo adatti</h3>
+          <p>Offri acqua e cibo per gatti o un po’ di tonno al naturale. <strong>Mai latte di mucca</strong>: fa venire il mal di pancia!</p>
+        </div>
+        <div class="passo">
+          <span class="numero">4</span>
+          <h3>🏥 Controlla il microchip</h3>
+          <p>Se sembra perso o ferito, portalo dal veterinario o chiama l’ASL veterinaria: un lettore indolore ritroverà la sua famiglia.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Piè di pagina -->
+<footer>
+  <p>Progetto scolastico realizzato con ❤️ per tutti gli amanti dei gatti.</p>
+</footer>
+
+<!-- =====================================================
+     PARTE 5 - JAVASCRIPT
+     ===================================================== -->
+<script>
+/* ---------- 1. L'elenco delle razze ----------
+   pelo, man (mantello), ore (orecchie), occ (occhi), cor (corporatura) servono all'identikit.
+   k = continente, c e o = colori del disegno, e = etichetta, d = descrizione.
+   Per aggiungere una razza basta copiare una riga. */
+const RAZZE = [
+  {n:"Siamese", f:"🇹🇭", p:"Thailandia", k:"Asia", pelo:["corto"], man:["point"], ore:["dritte","grandi"], occ:["azzurri"], cor:["snella"], c:"#F3E1CB", o:"#B08968", e:"Pelo corto · Snella", d:"Elegante e chiacchierone: ti racconta tutta la giornata, ad alta voce!"},
+  {n:"Maine Coon", f:"🇺🇸", p:"Stati Uniti", k:"America", pelo:["lungo","semilungo"], man:["tigrato"], ore:["dritte"], occ:["verdi","ambra"], cor:["gigante"], c:"#E8B27A", o:"#D9A066", e:"Pelo lungo · Gigante", d:"Il gigante gentile: grande come un cucciolo di leone, dolce come un cuscino."},
+  {n:"Persiano", f:"🇮🇷", p:"Iran", k:"Asia", pelo:["lungo"], man:["unito","tigrato","bicolore"], ore:["dritte"], occ:["ambra"], cor:["robusta"], c:"#F4F4F5", o:"#E5E7EB", e:"Pelo lungo · Robusto", d:"Un morbido cuscino di pelo che adora le coccole e i pisolini."},
+  {n:"Blu di Russia", f:"🇷🇺", p:"Russia", k:"Europa", pelo:["corto"], man:["unito"], ore:["dritte"], occ:["verdi"], cor:["snella"], c:"#B6BDC8", o:"#9CA3AF", e:"Pelo corto · Snello", d:"Mantello grigio-argento e occhi verdi: timido con gli sconosciuti, fedelissimo con te."},
+  {n:"Sphynx", f:"🇨🇦", p:"Canada", k:"America", pelo:["nudo"], man:["unito","tigrato","bicolore"], ore:["grandi"], occ:["verdi","ambra","azzurri"], cor:["agile"], c:"#F3E8DD", o:"#E8D5C2", e:"Senza pelo · Agile", d:"Niente pelo, tantissimo carattere: adora stare al caldo sotto le coperte."},
+  {n:"Munchkin", f:"🇺🇸", p:"Stati Uniti", k:"America", pelo:["corto","semilungo"], man:["unito","tigrato","bicolore"], ore:["dritte"], occ:["verdi","ambra"], cor:["zampecorte"], c:"#F4B27C", o:"#EF9A5C", e:"Zampe corte", d:"Zampe cortissime ma corsa velocissima: il simpaticone del quartiere."},
+  {n:"Europeo", f:"🇮🇹", p:"Italia", k:"Europa", pelo:["corto"], man:["tigrato","unito","bicolore","tricolore","tartarugato"], ore:["dritte"], occ:["verdi","ambra"], cor:["agile"], c:"#C9B79C", o:"#A98F6E", e:"Pelo corto · Agile", d:"Il gatto di casa nostra: furbo, sportivo e pieno di fantasia."},
+  {n:"British Shorthair", f:"🇬🇧", p:"Regno Unito", k:"Europa", pelo:["corto"], man:["unito","tigrato","bicolore"], ore:["dritte"], occ:["ambra"], cor:["robusta"], c:"#9AA5B1", o:"#7F8B99", e:"Pelo corto · Robusto", d:"Faccia tonda, pelo che sembra peluche e un’aria sempre molto dignitosa."},
+  {n:"Scottish Fold", f:"🇬🇧", p:"Regno Unito", k:"Europa", pelo:["corto","semilungo"], man:["unito","tigrato","bicolore"], ore:["piegate"], occ:["ambra","verdi"], cor:["robusta"], c:"#D8CFC4", o:"#BFB3A5", e:"Orecchie piegate", d:"Le orecchie piegate in avanti gli danno una faccia da gufetto."},
+  {n:"American Curl", f:"🇺🇸", p:"Stati Uniti", k:"America", pelo:["corto","semilungo"], man:["unito","tigrato"], ore:["arricciate"], occ:["verdi","ambra"], cor:["agile"], c:"#E9C79E", o:"#D2A874", e:"Orecchie arricciate", d:"Le sue orecchie si arricciano all’indietro come piccole virgole."},
+  {n:"Ragdoll", f:"🇺🇸", p:"Stati Uniti", k:"America", pelo:["semilungo","lungo"], man:["point","bicolore"], ore:["dritte"], occ:["azzurri"], cor:["robusta","gigante"], c:"#F1E7DC", o:"#8C6E58", e:"Pelo semilungo · Robusto", d:"Quando lo prendi in braccio si rilassa come una bambola di pezza."},
+  {n:"Bengala", f:"🇺🇸", p:"Stati Uniti", k:"America", pelo:["corto"], man:["tigrato"], ore:["dritte"], occ:["verdi","ambra"], cor:["agile","robusta"], c:"#E3A857", o:"#C98A32", e:"Pelo corto · Muscoloso", d:"Macchie da piccolo leopardo e tanta voglia di arrampicarsi su tutto."},
+  {n:"Norvegese delle Foreste", f:"🇳🇴", p:"Norvegia", k:"Europa", pelo:["lungo"], man:["tigrato"], ore:["dritte"], occ:["verdi","ambra"], cor:["robusta","gigante"], c:"#BFA27E", o:"#9F8260", e:"Pelo lungo · Robusto", d:"Con il suo pelo folto non ha paura nemmeno della neve."},
+  {n:"Birmano", f:"🇲🇲", p:"Birmania", k:"Asia", pelo:["semilungo"], man:["point"], ore:["dritte"], occ:["azzurri"], cor:["robusta"], c:"#EFE3D3", o:"#7A5C45", e:"Pelo semilungo · Point", d:"Quattro zampette con i guanti bianchi, come se fosse sempre in festa."},
+  {n:"Turco Van", f:"🇹🇷", p:"Turchia", k:"Asia", pelo:["semilungo"], man:["bicolore"], ore:["dritte"], occ:["impari","azzurri","ambra"], cor:["robusta"], c:"#FAFAFA", o:"#E7A27C", e:"Pelo semilungo · Bicolore", d:"Ama l’acqua e a volte ha un occhio azzurro e uno ambra!"}
+];
+
+/* ---------- 2. Disegno del gatto, colorato in base alla razza ---------- */
+function gatto(c, o) {
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="20,40 24,10 44,28" fill="' + o + '"/><polygon points="80,40 76,10 56,28" fill="' + o + '"/><circle cx="50" cy="58" r="36" fill="' + c + '"/><circle cx="38" cy="54" r="5" fill="#334155"/><circle cx="62" cy="54" r="5" fill="#334155"/><polygon points="46,63 54,63 50,68" fill="#FFB5A7"/></svg>';
+}
+
+/* Crea una scheda; "extra" serve per aggiungere una riga (usata nei risultati) */
+function scheda(r, extra) {
+  return '<article class="scheda">' + gatto(r.c, r.o) + '<h3>' + r.n + '</h3><p class="origine">' + r.f + ' ' + r.p + '</p><span class="etichetta">' + r.e + '</span><p>' + r.d + '</p>' + (extra || '') + '</article>';
+}
+
+/* ---------- 3. Enciclopedia: ricerca per nome e filtro per continente ---------- */
+const cerca = document.getElementById('cerca');
+const catalogo = document.getElementById('catalogo');
+const vuoto = document.getElementById('vuoto');
+const filtri = document.getElementById('filtri');
+let continente = 'Tutti';
+
+['Tutti', 'Europa', 'Asia', 'America'].forEach(function (k) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'opzione'; b.textContent = k;
+  b.setAttribute('aria-pressed', k === 'Tutti');
+  b.addEventListener('click', function () {
+    continente = k;
+    filtri.querySelectorAll('.opzione').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    mostra();
+  });
+  filtri.appendChild(b);
+});
+
+function mostra() {
+  const testo = cerca.value.trim().toLowerCase();
+  const lista = RAZZE.filter(function (r) {
+    return (continente === 'Tutti' || r.k === continente) && r.n.toLowerCase().indexOf(testo) > -1;
+  });
+  catalogo.innerHTML = lista.map(function (r) { return scheda(r); }).join('');
+  vuoto.hidden = lista.length > 0;
+}
+cerca.addEventListener('input', mostra);
+mostra();
+
+/* ---------- 4. Identikit del micio ---------- */
+const GRUPPI = [
+  {g:'pelo', t:'Lunghezza del pelo', o:[['corto','Corto'],['semilungo','Semilungo'],['lungo','Lungo'],['nudo','Senza pelo']]},
+  {g:'man', t:'Colore e disegno', o:[['unito','Tinta unita'],['tigrato','Tigrato'],['bicolore','Bicolore'],['tricolore','Tricolore'],['tartarugato','Tartarugato'],['point','Point']]},
+  {g:'ore', t:'Forma delle orecchie', o:[['dritte','Dritte'],['piegate','Piegate in avanti'],['arricciate','Arricciate'],['grandi','Grandi']]},
+  {g:'occ', t:'Colore degli occhi', o:[['azzurri','Azzurri'],['verdi','Verdi'],['ambra','Ambra'],['impari','Impari']]},
+  {g:'cor', t:'Corporatura', o:[['snella','Snella'],['agile','Agile'],['robusta','Robusta'],['gigante','Gigante'],['zampecorte','Zampe corte']]}
+];
+const scelte = {};   // qui si ricordano le caratteristiche scelte
+const identikit = document.getElementById('identikit');
+
+GRUPPI.forEach(function (gr) {
+  const box = document.createElement('div');
+  box.className = 'gruppo';
+  box.innerHTML = '<h3>' + gr.t + '</h3><div class="opzioni"></div>';
+  gr.o.forEach(function (op) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'opzione'; b.textContent = op[1];
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function () {
+      const gia = b.getAttribute('aria-pressed') === 'true';
+      box.querySelectorAll('.opzione').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+      if (gia) { delete scelte[gr.g]; } else { b.setAttribute('aria-pressed', 'true'); scelte[gr.g] = op[0]; }
+    });
+    box.querySelector('.opzioni').appendChild(b);
+  });
+  identikit.appendChild(box);
+});
+
+/* Cliccando "Scopri chi è!" si contano le caratteristiche in comune con ogni razza */
+document.getElementById('scopri').addEventListener('click', function () {
+  const ris = document.getElementById('risultato');
+  const chiavi = Object.keys(scelte);
+  if (!chiavi.length) { ris.innerHTML = '<p class="vuoto">Scegli almeno una caratteristica e riprova!</p>'; return; }
+  const top = RAZZE.map(function (r) {
+    return {r: r, p: chiavi.filter(function (g) { return r[g].indexOf(scelte[g]) > -1; }).length};
+  }).filter(function (x) { return x.p > 0; })
+    .sort(function (a, b) { return b.p - a.p; }).slice(0, 3);
+  if (!top.length) { ris.innerHTML = '<p class="vuoto">Un micio davvero misterioso! Prova a cambiare qualche scelta.</p>'; return; }
+  ris.innerHTML = '<h3 class="titolo-ris">Il tuo micio assomiglia a…</h3><div class="griglia-razze">' +
+    top.map(function (x) { return scheda(x.r, '<p class="esito">Somiglia in ' + x.p + ' caratteristiche su ' + chiavi.length + '</p>'); }).join('') + '</div>';
+  ris.scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+
+/* ---------- 5. Caricamento della foto ----------
+   Il campo accetta "image/*": su iPhone e Android si apre la scelta tra galleria, fotocamera e file.
+   La foto resta sul dispositivo: non viene inviata da nessuna parte. */
+const zona = document.getElementById('zonaFoto');
+const inputFoto = document.getElementById('inputFoto');
+const anteprima = document.getElementById('anteprima');
+let urlFoto = null, timer = null;
+
+function caricaFoto(file) {
+  clearInterval(timer);
+  if (!file || file.type.indexOf('image/') !== 0) {
+    anteprima.textContent = 'Questo file non sembra una foto. Riprova!';
+    return;
+  }
+  if (urlFoto) { URL.revokeObjectURL(urlFoto); }
+  urlFoto = URL.createObjectURL(file);
+  anteprima.innerHTML = '';
+  const img = document.createElement('img');
+  img.src = urlFoto; img.alt = 'La foto del tuo gatto';
+  const msg = document.createElement('p');
+  anteprima.appendChild(img); anteprima.appendChild(msg);
+  const frasi = ['Analisi dei baffi in corso…', 'Misurazione delle fusa…', 'Conteggio delle fusa e dei pisolini…'];
+  let i = 0;
+  msg.textContent = frasi[0];
+  timer = setInterval(function () {
+    i++;
+    if (i < frasi.length) { msg.textContent = frasi[i]; }
+    else {
+      clearInterval(timer);
+      msg.textContent = 'Che bel micio! Ora scegli le caratteristiche qui sotto e premi “Scopri chi è!”.';
+    }
+  }, 900);
+}
+
+inputFoto.addEventListener('change', function () { caricaFoto(inputFoto.files[0]); });
+
+/* Da computer si può anche trascinare la foto sul riquadro */
+zona.addEventListener('dragover', function (e) { e.preventDefault(); zona.classList.add('trascina'); });
+zona.addEventListener('dragleave', function () { zona.classList.remove('trascina'); });
+zona.addEventListener('drop', function (e) {
+  e.preventDefault(); zona.classList.remove('trascina');
+  caricaFoto(e.dataTransfer.files[0]);
+});
+</script>
+
+</body>
+</html>
